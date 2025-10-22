@@ -1,0 +1,204 @@
+<!doctype html><html><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>MWA Digital Freedom OS v3.1.1 (FIX)</title>
+<style>
+:root{--bg:#0a0a14;--panel:#141225;--line:#2a2650;--ink:#f1efff;--muted:#bdb8d6;--accent:#6b5bff;--accent2:#bb8a00}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font-family:system-ui,Segoe UI,Roboto,Arial,sans-serif}
+.top{position:sticky;top:0;z-index:10;background:#0f0d23cc;backdrop-filter:blur(6px);border-bottom:1px solid var(--line);padding:10px 14px;display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+.banner{font-weight:700;background:linear-gradient(90deg,var(--accent),var(--accent2));-webkit-background-clip:text;background-clip:text;color:transparent;margin-right:8px}
+.tab{padding:9px 12px;border:1px solid var(--line);border-radius:12px;background:#1a1833;color:#fff;cursor:pointer}
+.tab.active{background:linear-gradient(45deg,#7c3aed,var(--accent))}
+.wrap{max-width:1000px;margin:16px auto;padding:0 14px}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:16px;padding:16px;margin:14px 0}
+label{display:block;margin:6px 0 2px;color:var(--muted)}
+input,select,textarea{width:100%;padding:10px;border-radius:10px;border:1px solid var(--line);background:#0f0d23;color:var(--ink)}
+.btn{padding:9px 12px;border-radius:10px;border:1px solid var(--line);background:#1a1833;color:#fff;cursor:pointer}
+.btn.primary{background:linear-gradient(45deg,#7c3aed,var(--accent))}
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.grid3{display:grid;grid-template-columns:1fr 1fr 1fr;gap:12px}
+.small{font-size:12px;color:var(--muted)} .sep{border-top:1px dashed var(--line);margin:12px 0}
+.footer{text-align:center;margin:24px 0 12px;font-size:12px;color:#bdb8d6}
+table{width:100%;border-collapse:collapse}th,td{border-bottom:1px solid var(--line);padding:8px;text-align:left}
+</style></head><body>
+<div class="top" id="tabs"><div class="banner">MWA Digital Freedom OS v3.1.1 (Licensed Resell)</div></div>
+<div class="wrap" id="view"></div>
+<div class="footer" id="foot">Wi‑Fi. Willpower. Wealth. • Support: mwalegacybuiltco@gmail.com • © 2025 MWA LegacyBuiltCO™ — Fixed retail price 110 CAD / 80 USD</div>
+
+<script>
+// Safe helpers
+function $(s){return document.querySelector(s)}
+const view = $("#view"); const tabs = $("#tabs");
+const PAGES = [
+  ["Dashboard","dash"],["Content Studio","studio"],["Calendar","cal"],["Planner","plan"],
+  ["UTM","utm"],["Offers","offers"],["Mindset","mindset"],["Workflow","workflow"],
+  ["DFS Tools","dfs"],["Read Me","readme"],["License","license"]
+];
+let page = localStorage.getItem("mwa.page") || "dash";
+function paintTabs(){
+  let html = '<div class="banner">MWA Digital Freedom OS v3.1.1 (Licensed Resell)</div>';
+  for(const p of PAGES){
+    html += '<button class="tab '+(page===p[1]?'active':'')+'" data-id="'+p[1]+'">'+p[0]+'</button>';
+  }
+  tabs.innerHTML = html;
+  tabs.querySelectorAll(".tab").forEach(b=>b.onclick=()=>{page=b.dataset.id; localStorage.setItem("mwa.page",page); render();});
+}
+function esc(s){return (s||'').replace(/[&<>]/g, m=>({"&":"&amp;","<":"&lt;",">":"&gt;"}[m]))}
+const store={get:(k,d)=>{try{return JSON.parse(localStorage.getItem(k))??d}catch(e){return d}},set:(k,v)=>localStorage.setItem(k,JSON.stringify(v))};
+
+function render(){
+  paintTabs();
+  if(page==='dash'){view.innerHTML = '<div class="card"><h2>Welcome</h2><p class="small">Create, plan, and track. Use DFS Tools for backups.</p><div class="sep"></div><div class="grid3"><div class="card"><b>Create</b><p class="small">Hooks, captions, hashtags.</p></div><div class="card"><b>Plan</b><p class="small">Calendar + Planner.</p></div><div class="card"><b>Track</b><p class="small">UTM + Offers.</p></div></div></div>'; return;}
+  if(page==='studio'){
+    const key='studio', d=store.get(key,{niche:'',offer:'',pillar:'Education',tone:'Direct',cap:'',hash:''});
+    view.innerHTML = ''
+    + '<div class="card"><h2>Content Studio</h2>'
+    + '<div class="grid3">'
+      + '<div><label>Niche</label><input id="niche" value="'+esc(d.niche)+'"></div>'
+      + '<div><label>Offer</label><input id="offer" value="'+esc(d.offer)+'"></div>'
+      + '<div><label>Pillar</label><select id="pillar">'
+         + ['Education','Proof','Inspiration','Story'].map(v=>'<option '+(d.pillar===v?'selected':'')+'>'+v+'</option>').join('')
+      + '</select></div>'
+    + '</div>'
+    + '<div class="grid2"><div><label>Tone</label><select id="tone">'
+      + ['Direct','Coach','Inspire','Story'].map(v=>'<option '+(d.tone===v?'selected':'')+'>'+v+'</option>').join('')
+      + '</select></div><div><label>Keywords → Hashtags</label><input id="kw" placeholder="digital, freedom, system"></div></div>'
+    + '<div class="small">Tip: Paste good past captions below, click “Approve & Learn”.</div>'
+    + '<div class="sep"></div><div class="grid2">'
+      + '<button class="btn primary" id="gen">Generate</button>'
+      + '<button class="btn" id="approve">Approve & Learn</button>'
+    + '</div></div>'
+    + '<div class="card"><h3>Caption</h3><textarea id="cap" rows="7">'+esc(d.cap)+'</textarea></div>'
+    + '<div class="card"><h3>Hashtags</h3><div class="grid2"><button class="btn" id="mkhash">Build</button><div class="small" id="out">'+esc(d.hash)+'</div></div></div>'
+    + '<div class="card"><h3>Train</h3><textarea id="train" rows="5" placeholder="Paste old captions…"></textarea></div>';
+    function tok(t){return (t||'').toLowerCase().replace(/[^\w@#'’$%\- ]+/g,' ').replace(/\s+/g,' ').trim().split(' ')}
+    function sents(t){return (t||'').split(/[\.!?]\s+/).map(s=>s.trim()).filter(Boolean)}
+    function triTrain(ss){const m={}; ss.forEach(s=>{const v=['<s>','<s>'].concat(tok(s),['</s>']); for(let i=0;i<v.length-2;i++){const k=v[i]+'|'+v[i+1], n=v[i+2]; if(!m[k]) m[k]={}; m[k][n]=(m[k][n]||0)+1;}}); return m}
+    function triNext(d){let T=0; for(const k in d) T+=d[k]; let r=Math.random()*T; for(const k in d){r-=d[k]; if(r<=0) return k} return Object.keys(d)[0]}
+    function triGen(model, seed, max){let w1='<s>',w2='<s>'; const out=[]; for(let i=0;i<max;i++){const k=w1+'|'+w2, dist=model[k], nxt=dist?triNext(dist):'</s>'; if(nxt==='</s>') break; out.push(nxt); w1=w2; w2=nxt;} return out.join(' ')}
+    const E=id=>document.getElementById(id);
+    ['niche','offer'].forEach(id=>E(id).oninput=e=>{d[id]=e.target.value;store.set(key,d)});
+    E('pillar').onchange=e=>{d.pillar=e.target.value;store.set(key,d)};
+    E('tone').onchange=e=>{d.tone=e.target.value;store.set(key,d)};
+    E('cap').oninput=e=>{d.cap=e.target.value;store.set(key,d)};
+    E('gen').onclick=()=>{
+      const corp = store.get('corpusText','');
+      const model = triTrain(sents(corp));
+      const seed = tok(d.niche+' '+d.offer+' '+d.pillar+' '+d.tone+' results');
+      const hook = '('+d.tone+') '+d.niche+': the shift that changed my '+d.offer+'.';
+      const body = triGen(model, seed, 60) || 'Consistent actions compound. Plan, post, track — repeat.';
+      d.cap = hook + "\n\n" + body + "\n\nCTA: Comment “FREEDOM” for the link.";
+      E('cap').value = d.cap; store.set(key,d);
+    };
+    E('approve').onclick=()=>{
+      const corp = (store.get('corpusText','') + "\n" + (E('cap').value||'')).trim();
+      store.set('corpusText', corp);
+      alert('Saved and learned from this caption ✔');
+    };
+    E('mkhash').onclick=()=>{
+      const kws=(E('kw').value||'').split(',').map(s=>s.trim()).filter(Boolean);
+      const tags=[]; function add(t){t = '#'+t.replace(/\s+/g,''); if(tags.indexOf(t)<0) tags.push(t)}
+      kws.forEach(k=>['','tips','life','marketing','builder'].forEach(s=>add(k+s)));
+      d.hash = tags.slice(0,30).join(' ');
+      document.getElementById('out').textContent = d.hash; store.set(key,d);
+    };
+    return;
+  }
+  if(page==='cal'){
+    const key='cal', d=store.get(key,{});
+    view.innerHTML = '<div class="card"><h2>Calendar</h2>'
+      + '<div class="grid3"><input id="date" type="date"><input id="plat" placeholder="IG / FB / Email"><button class="btn primary" id="save">Save</button></div>'
+      + '<textarea id="note" rows="5" placeholder="Post title, hook, CTA, UTM…"></textarea><div class="sep"></div><div id="list"></div></div>';
+    const list = document.getElementById('list');
+    function draw(){ const k=Object.keys(d).sort(); list.innerHTML = k.length?k.map(x=>'<div class="card"><b>'+x+'</b><div class="small">'+esc(d[x].p||'')+' — '+esc(d[x].n||'')+'</div></div>').join(''):'<p class="small">No entries yet.</p>'; }
+    document.getElementById('save').onclick=()=>{ const dt=document.getElementById('date').value; if(!dt) return alert('Pick a date'); d[dt]={p:document.getElementById('plat').value,n:document.getElementById('note').value}; store.set(key,d); draw(); };
+    draw(); return;
+  }
+  if(page==='plan'){
+    const key='plan', rows=store.get(key,[]);
+    view.innerHTML = '<div class="card"><h2>Planner</h2>'
+      + '<div class="grid3"><input id="task" placeholder="Task"><input id="due" type="date"><button class="btn primary" id="add">Add</button></div>'
+      + '<table id="t"><thead><tr><th>Task</th><th>Due</th><th>Done</th><th></th></tr></thead><tbody></tbody></table></div>';
+    const tb=document.querySelector('#t tbody');
+    function draw(){ tb.innerHTML=''; rows.forEach((r,i)=>{ const tr=document.createElement('tr'); tr.innerHTML='<td contenteditable>'+esc(r.task||'')+'</td><td><input type="date" value="'+(r.due||'')+'"></td><td><input type="checkbox" '+(r.done?'checked':'')+'></td><td><button class="btn">Del</button></td>'; tr.children[0].oninput=e=>{rows[i].task=e.target.textContent; store.set(key,rows)}; tr.children[1].firstChild.onchange=e=>{rows[i].due=e.target.value; store.set(key,rows)}; tr.children[2].firstChild.onchange=e=>{rows[i].done=e.target.checked; store.set(key,rows)}; tr.children[3].firstChild.onclick=()=>{rows.splice(i,1); store.set(key,rows); draw()}; tb.appendChild(tr); }); }
+    document.getElementById('add').onclick=()=>{ const t=document.getElementById('task').value.trim(); if(!t) return; rows.push({task:t,due:document.getElementById('due').value,done:false}); store.set(key,rows); document.getElementById('task').value=''; document.getElementById('due').value=''; draw(); };
+    draw(); return;
+  }
+  if(page==='utm'){
+    const key='utm', d=store.get(key,{base:'',source:'Instagram',medium:'Post',campaign:'Launch',content:''});
+    view.innerHTML = '<div class="card"><h2>UTM Builder</h2>'
+      + '<input id="base" placeholder="https://your-checkout.com" value="'+esc(d.base)+'">'
+      + '<div class="grid3"><input id="src" value="'+esc(d.source)+'"><input id="med" value="'+esc(d.medium)+'"><input id="camp" value="'+esc(d.campaign)+'"></div>'
+      + '<input id="cont" placeholder="utm_content (optional)" value="'+esc(d.content)+'">'
+      + '<div class="sep"></div><button class="btn primary" id="build">Generate</button> <span class="small">Result:</span><pre id="out" class="small"></pre></div>';
+    function bind(id,prop){document.getElementById(id).oninput=e=>{d[prop]=e.target.value; store.set(key,d)}}
+    bind('base','base'); bind('src','source'); bind('med','medium'); bind('camp','campaign'); bind('cont','content');
+    document.getElementById('build').onclick=()=>{
+      try{ const u=new URL(d.base||'https://example.com/'); u.searchParams.set('utm_source',d.source); u.searchParams.set('utm_medium',d.medium); u.searchParams.set('utm_campaign',d.campaign); if(d.content) u.searchParams.set('utm_content',d.content); document.getElementById('out').textContent=u.toString(); }catch(e){ document.getElementById('out').textContent='Enter a valid Base URL (e.g., https://example.com/checkout)'; }
+    };
+    return;
+  }
+  if(page==='offers'){
+    const key='offers', rows=store.get(key,[]);
+    view.innerHTML = '<div class="card"><h2>Offers & Income</h2>'
+      + '<div class="grid3"><input id="nm" placeholder="Offer name"><input id="pr" placeholder="Price"><button class="btn primary" id="add">Add</button></div>'
+      + '<table id="t"><thead><tr><th>Offer</th><th>Price</th><th>Status</th><th></th></tr></thead><tbody></tbody></table></div>';
+    const tb=document.querySelector('#t tbody');
+    function draw(){ tb.innerHTML=''; rows.forEach((r,i)=>{const tr=document.createElement('tr'); tr.innerHTML='<td contenteditable>'+esc(r.name||'')+'</td><td contenteditable>'+esc(r.price||'')+'</td><td><select><option '+(r.status==='Pending'?'selected':'')+'>Pending</option><option '+(r.status==='Paid'?'selected':'')+'>Paid</option></select></td><td><button class="btn">Del</button></td>'; tr.children[0].oninput=e=>{rows[i].name=e.target.textContent; store.set(key,rows)}; tr.children[1].oninput=e=>{rows[i].price=e.target.textContent; store.set(key,rows)}; tr.children[2].firstChild.onchange=e=>{rows[i].status=e.target.value; store.set(key,rows)}; tr.children[3].firstChild.onclick=()=>{rows.splice(i,1); store.set(key,rows); draw()}; tb.appendChild(tr); }); }
+    document.getElementById('add').onclick=()=>{const n=document.getElementById('nm').value.trim(); if(!n) return; rows.push({name:n,price:document.getElementById('pr').value,status:'Pending'}); store.set(key,rows); document.getElementById('nm').value=''; document.getElementById('pr').value=''; draw();};
+    draw(); return;
+  }
+  if(page==='mindset'){
+    const key='mindset', lines=store.get(key,[]);
+    const tips=["You don't rise to goals — you fall to systems.","Momentum beats polish.","No zero days — one micro‑task.","Create > Consume.","Track what you want to grow."];
+    view.innerHTML = '<div class="card"><h2>Mindset Hacks</h2><div class="sep"></div><div id="show" class="card">'+tips[0]+'</div><div class="grid2"><input id="new" placeholder="Add your own…"><button class="btn" id="add">Add</button></div><ul id="ul" class="small"></ul></div>';
+    function draw(){ document.getElementById('ul').innerHTML = lines.map(t=>'<li>'+esc(t)+'</li>').join(''); }
+    document.getElementById('add').onclick=()=>{const v=document.getElementById('new').value.trim(); if(!v) return; lines.push(v); store.set(key,lines); document.getElementById('new').value=''; draw();};
+    setInterval(()=>{ const all=[].concat(tips,lines); document.getElementById('show').textContent = all[Math.floor(Math.random()*all.length)]||'Add one'; }, 4000);
+    draw(); return;
+  }
+  if(page==='workflow'){
+    const key='wf', tasks=store.get(key,[]);
+    view.innerHTML = '<div class="card"><h2>Workflow Tasks</h2><div class="grid2"><input id="in" placeholder="Add task (Enter)"><button class="btn" id="def">Load Default</button></div><ul id="ul"></ul></div>';
+    const ul=document.getElementById('ul');
+    function draw(){ ul.innerHTML=tasks.map((t,i)=>'<li><input type="checkbox" '+(t.done?'checked':'')+' data-i="'+i+'"> '+esc(t.text)+'</li>').join(''); ul.querySelectorAll('input[type=checkbox]').forEach(c=>c.onchange=()=>{tasks[c.dataset.i].done=c.checked; store.set(key,tasks);}); }
+    document.getElementById('in').addEventListener('keydown',e=>{ if(e.key==='Enter'){ const v=e.target.value.trim(); if(!v) return; tasks.push({text:v,done:false}); store.set(key,tasks); e.target.value=''; draw(); } });
+    document.getElementById('def').onclick=()=>{ tasks.splice(0,tasks.length, {text:"Plan 3 hooks",done:false},{text:"Draft 1 caption",done:false},{text:"Schedule tomorrow’s post",done:false},{text:"Update UTM links",done:false}); store.set(key,tasks); draw(); };
+    draw(); return;
+  }
+  if(page==='dfs'){
+    view.innerHTML = '<div class="card"><h2>DFS Tools</h2><div class="grid2"><button class="btn" id="ex">Export Backup</button><button class="btn" id="im">Import Backup</button></div></div>'
+      + '<div class="card"><h3>Automation Planner</h3><div class="grid3"><input id="a_t" placeholder="[LEAD] Reel CTA → DM"><input id="a_d" type="date"><button class="btn primary" id="a_add">Add</button></div><table id="a_tbl"><thead><tr><th>Task</th><th>Due</th><th>Done</th></tr></thead><tbody></tbody></table></div>'
+      + '<div class="card"><h3>Sales Page Copy Builder</h3><div class="grid2"><input id="c_off" placeholder="Offer"><input id="c_aud" placeholder="Audience"></div><div class="grid2"><input id="c_prom" placeholder="Main Promise"><input id="c_price" placeholder="110 CAD / 80 USD"></div><button class="btn" id="c_build">Build Copy</button><pre id="c_out" class="small"></pre></div>'
+      + '<div class="card"><h3>Daily Content Prompts</h3><div class="grid3"><input id="d_theme" placeholder="Digital Freedom"><select id="d_days"><option>7</option><option>14</option><option>30</option></select><button class="btn" id="d_gen">Generate</button></div><ol id="d_list"></ol></div>'
+      + '<div class="card"><h3>System Setup Tracker</h3><button class="btn" id="s_def">Load Default</button><ul id="s_ul"></ul></div>';
+    const all=()=>({studio:store.get('studio',{}),cal:store.get('cal',{}),plan:store.get('plan',[]),utm:store.get('utm',{}),offers:store.get('offers',[]),mindset:store.get('mindset',[]),wf:store.get('wf',[]),corpusText:store.get('corpusText',''),autom:store.get('autom',[]),setup:store.get('setup',[])});
+    document.getElementById('ex').onclick=()=>{const a=document.createElement('a'); a.href=URL.createObjectURL(new Blob([JSON.stringify(all(),null,2)],{type:"application/json"})); a.download="MWA_v3_backup.json"; a.click(); URL.revokeObjectURL(a.href);};
+    document.getElementById('im').onclick=async()=>{try{const [h]=await showOpenFilePicker({types:[{description:"JSON",accept:{"application/json":[".json"]}}]}); const f=await h.getFile(); const data=JSON.parse(await f.text()); for(const k in data){store.set(k,data[k])} alert('Imported. Reloading…'); location.reload();}catch(e){alert('Import canceled or unsupported browser.')}};
+    // Automation planner
+    const keyA='autom', rowsA=store.get(keyA,[]), tb=document.querySelector('#a_tbl tbody'); function drawA(){tb.innerHTML=rowsA.map(r=>'<tr><td>'+esc(r.task||'')+'</td><td>'+esc(r.due||'')+'</td><td>'+(r.done?'✔':'')+'</td></tr>').join('')} document.getElementById('a_add').onclick=()=>{rowsA.push({task:document.getElementById('a_t').value,due:document.getElementById('a_d').value,done:false}); store.set(keyA,rowsA); drawA();}; drawA();
+    // Copy builder
+    document.getElementById('c_build').onclick=()=>{const o=$("#c_off").value||'MWA Digital Freedom OS™', a=$("#c_aud").value||'creators & digital marketers', p=$("#c_prom").value||'Plan, post & profit without subscriptions', price=$("#c_price").value||'110 CAD / 80 USD'; $("#c_out").textContent = 'What if freedom wasn’t another subscription… but a file you could own? Meet '+o+' — built for '+a+'. '+p+'. Price: '+price;};
+    // Prompts
+    document.getElementById('d_gen').onclick=()=>{const t=$("#d_theme").value||'Digital Freedom', n=parseInt($("#d_days").value,10)||7; const list=Array.from({length:n},(_,i)=>'Day '+(i+1)+': '+t+' — problem, truth, micro‑action.'); $("#d_list").innerHTML=list.map(x=>'<li>'+esc(x)+'</li>').join('');};
+    // Setup defaults
+    const keyS='setup', steps=store.get(keyS,[]); function drawS(){ $("#s_ul").innerHTML=steps.map(s=>'<li>'+esc(s.text||'')+'</li>').join(''); } document.getElementById('s_def').onclick=()=>{steps.splice(0,steps.length,{text:"Upload ZIP to your store (Square/Stan)"},{text:"Add hosted demo link (GitHub Pages)"},{text:"Set fixed price = 110 CAD / 80 USD"},{text:"Send delivery email with Start_Here instructions"},{text:"Create UTM links for bio + emails"},{text:"Test on iPhone + Mac"}); store.set(keyS,steps); drawS();}; drawS();
+    return;
+  }
+  if(page==='readme'){
+    view.innerHTML = '<div class="card"><h2>Read Me</h2><ol>'
+      + '<li>Unzip → open <b>Start_Here.html</b> → Interactive_Pro.</li>'
+      + '<li>Content Studio: Train → Generate → Approve to learn.</li>'
+      + '<li>Calendar & Planner: schedule and track.</li>'
+      + '<li>UTM: build tracking links.</li>'
+      + '<li>DFS Tools: automation planner, copy builder, prompts, setup tracker.</li>'
+      + '<li>Backups: DFS Tools → Export / Import.</li>'
+      + '<li>Support: mwalegacybuiltco@gmail.com</li>'
+      + '</ol></div>';
+    return;
+  }
+  if(page==='license'){
+    view.innerHTML = '<div class="card"><h2>License & Fixed Price</h2><p class="small">Fixed retail price <b>110 CAD / 80 USD</b>. Price may not be changed, discounted, or resold without written authorization from MWA LegacyBuiltCO™.</p><pre class="small">© 2025 MWA LegacyBuiltCO™ All Rights Reserved. Licensed product with Resell Rights.</pre></div>'; return;
+  }
+}
+window.addEventListener('load', render);
+</script>
+</body></html>
